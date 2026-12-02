@@ -219,11 +219,21 @@ void SideBarButton::paintEvent(QPaintEvent *e) {
 		const auto r = _st.badgeHeight / 2;
 		p.drawRoundedRect(x, y, _iconCacheBadgeWidth, _st.badgeHeight, r, r);
 
+		// Center the digits (cap height), not the line box. With a custom
+		// font family the line height shrinks while the Open Sans ascent
+		// stays, so centering the line box puts the digits a pixel low.
+		// For Open Sans both ways give the same baseline.
+		const auto &font = _st.badgeStyle.font;
+		const auto capHeight = QFontMetricsF(font->f).capHeight();
+		const auto textTop = (capHeight > 0.)
+			? (int(base::SafeRound((_st.badgeHeight + capHeight) / 2.))
+				- font->ascent)
+			: (_st.badgeHeight - font->height) / 2;
 		p.setPen(_st.badgeFg);
 		_badge.draw(
 			p,
 			x + (_iconCacheBadgeWidth - _badge.maxWidth()) / 2,
-			y + (_st.badgeHeight - _st.badgeStyle.font->height) / 2,
+			y + textTop,
 			width());
 	}
 
