@@ -263,10 +263,22 @@ struct Metrics {
 		const auto desiredTightHeight = desiredFull.height();
 		const auto heightAdd = basicMetrics.height() - desiredTightHeight;
 		const auto tightHeight = full.height();
+		const auto height = tightHeight + heightAdd;
+
+		// Keep the cap height center where Open Sans has it in the line
+		// box. With the Open Sans ascent and a shorter line the glyphs sat
+		// low, and every text centered by its line box was off by a pixel.
+		const auto capHeight = metrics.capHeight();
+		const auto desiredCapHeight = basicMetrics.capHeight();
+		const auto ascent = (capHeight > 0. && desiredCapHeight > 0.)
+			? (basicMetrics.ascent()
+				+ (height - basicMetrics.height()) / 2.
+				+ (capHeight - desiredCapHeight) / 2.)
+			: basicMetrics.ascent();
 		return Metrics{
 			.pixelSize = size,
-			.ascent = basicMetrics.ascent(),
-			.height = tightHeight + heightAdd,
+			.ascent = ascent,
+			.height = height,
 		};
 	};
 
